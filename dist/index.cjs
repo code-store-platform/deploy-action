@@ -23766,8 +23766,8 @@ var provider = createProvider();
 var runContext = provider.createRunContext();
 runContext.bundleName = [
   runContext.bundlePrefix || "bundle",
-  (/* @__PURE__ */ new Date()).getTime(),
   (runContext.context.ref_name || "").replace(/[^\w-]+/g, "-"),
+  (/* @__PURE__ */ new Date()).getTime(),
   runContext.context.sha
 ].filter(Boolean).join("-");
 var retryDelayWait = () => new Promise((res) => setTimeout(() => res(), runContext.retryDelay * 1e3));
