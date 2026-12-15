@@ -19,6 +19,12 @@ const verifyArcHost = ({ core, apiHostname }) =>
     : core.setFailed(`Host name '${apiHostname}' is not valid.`) &&
       process.exit(-1)
 
+// Optional: empty targets the Default experience. An id is 8 hex characters (`22f7e878`).
+const verifyMxId = ({ core, mxId }) =>
+  !mxId || /^[0-9a-f]{8}$/i.test(mxId)
+    ? true
+    : core.setFailed(`Micro Experience id '${mxId}' is not valid. It is 8 hexadecimal characters.`)
+
 const verifyMinimumRunningVersions = ({ core, minimumRunningVersions }) =>
   minimumRunningVersions >= 1 && minimumRunningVersions <= 10
     ? true
@@ -36,4 +42,5 @@ module.exports = {
   verifyArcHost,
   verifyMinimumRunningVersions,
   verifyPageBuilderVersion,
+  verifyMxId,
 }

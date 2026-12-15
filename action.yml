@@ -19,6 +19,10 @@ inputs:
   api-hostname:
     description: 'The API hostname for Arc XP organization'
     required: true
+  mx-id:
+    description: 'The Micro Experience to deploy to (its 8-character id, from GET /pagebuilder/mx/). Leave empty for the Default experience.'
+    required: false
+    default: ''
   pagebuilder-version:
     description: 'The PageBuilder version you wish to deploy with'
     required: false

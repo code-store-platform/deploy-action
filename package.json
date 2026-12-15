@@ -1,6 +1,6 @@
 {
   "name": "deploy-action",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "A GitHub Action and Azure Pipelines task which allows for deployments to the Arc XP platform.",
   "main": "src/index.cjs",
   "scripts": {

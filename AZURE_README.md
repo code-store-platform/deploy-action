@@ -68,6 +68,7 @@ The script accepts inputs via environment variables with the `INPUT_` prefix:
 - **INPUT_RETRY_COUNT** - Number of retry attempts on failure (default: `10`)
 - **INPUT_RETRY_DELAY** - Seconds to wait between retries (default: `5`)
 - **INPUT_MINIMUM_RUNNING_VERSIONS** - Minimum number of versions to keep deployed (default: `7`, max: `10`)
+- **INPUT_MX_ID** - The Micro Experience id to deploy to (default: empty, the Default experience)
 - **INPUT_TERMINATE_RETRY_COUNT** - Times to retry terminating oldest build if it fails (default: `3`)
 - **INPUT_TERMINATE_RETRY_DELAY** - Seconds between termination retries (default: `10`)
 - **INPUT_DEPLOY** - Whether to deploy the bundle (default: `true`)

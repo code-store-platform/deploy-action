@@ -55,6 +55,7 @@ class AzureProvider extends BaseProvider {
       orgId: this.getInput('orgId'),
       apiKey,
       apiHostname: this.getInput('apiHostname'),
+      mxId: this.getInput('mxId'),
       bundlePrefix: this.getInput('bundlePrefix'),
       pagebuilderVersion: this.getInput('pagebuilderVersion') || 'latest',
       artifact: this.getInput('artifact') || 'dist/fusion-bundle.zip',

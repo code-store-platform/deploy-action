@@ -43,6 +43,10 @@ This action requires that you have an Arc XP account. It will use your Arc XP AP
 
 **Required** The host name for your Arc XP instances.
 
+### `mx-id`
+
+The Micro Experience to deploy to: its 8-character id, as listed by `GET https://api.{env}.{org}.arcpublishing.com/pagebuilder/mx/`. Every Deployer call (upload, deploy, promote, terminate, version lookups) then carries `mxId`. Leave it empty to deploy to the Default experience, as before. Without it, a bundle meant for a Micro Experience would go to the Default one.
+
 ### `pagebuilder-version`
 
 This is the version of PageBuilder you wish to deploy with. Default is `latest`.

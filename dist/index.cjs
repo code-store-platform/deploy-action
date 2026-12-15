@@ -23359,6 +23359,7 @@ var require_github_provider = __commonJS({
           orgId: this.getInput("org-id"),
           apiKey,
           apiHostname: this.getInput("api-hostname"),
+          mxId: this.getInput("mx-id"),
           bundlePrefix: this.getInput("bundle-prefix"),
           pagebuilderVersion: this.getInput("pagebuilder-version") || "latest",
           artifact: this.getInput("artifact") || "dist/fusion-bundle.zip",
@@ -23423,6 +23424,7 @@ var require_azure_provider = __commonJS({
           orgId: this.getInput("orgId"),
           apiKey,
           apiHostname: this.getInput("apiHostname"),
+          mxId: this.getInput("mxId"),
           bundlePrefix: this.getInput("bundlePrefix"),
           pagebuilderVersion: this.getInput("pagebuilderVersion") || "latest",
           artifact: this.getInput("artifact") || "dist/fusion-bundle.zip",
@@ -23480,6 +23482,7 @@ var require_gitlab_provider = __commonJS({
           orgId: this.getInput("org-id"),
           apiKey,
           apiHostname: this.getInput("api-hostname"),
+          mxId: this.getInput("mx-id"),
           bundlePrefix: this.getInput("bundle-prefix"),
           pagebuilderVersion: this.getInput("pagebuilder-version") || "latest",
           artifact: this.getInput("artifact") || "dist/fusion-bundle.zip",
@@ -23523,18 +23526,34 @@ var require_providers = __commonJS({
   }
 });
 
+// src/deployer-url.cjs
+var require_deployer_url = __commonJS({
+  "src/deployer-url.cjs"(exports2, module2) {
+    var deployerUrl = ({ apiHostname, mxId }, path, params = {}) => {
+      const url = new URL(`https://${apiHostname}/deployments/fusion${path}`);
+      for (const [key, value] of Object.entries({ ...params, mxId })) {
+        if (value !== void 0 && value !== null && value !== "") url.searchParams.set(key, value);
+      }
+      return url.toString();
+    };
+    module2.exports = { deployerUrl };
+  }
+});
+
 // src/phases/current-versions.cjs
 var require_current_versions = __commonJS({
   "src/phases/current-versions.cjs"(exports2, module2) {
-    var getCurrentVersions2 = async ({ core, client, apiHostname }) => {
+    var { deployerUrl } = require_deployer_url();
+    var getCurrentVersions2 = async (runContext2) => {
+      const { core, client } = runContext2;
       let responseBody = void 0;
       let responseBodyLive = void 0;
       try {
-        const url = `https://${apiHostname}/deployments/fusion/services`;
+        const url = deployerUrl(runContext2, "/services");
         const response = await client.get(url);
         responseBody = await response.readBody();
         const { lambdas } = JSON.parse(responseBody);
-        const urlLive = `https://${apiHostname}/deployments/fusion/live`;
+        const urlLive = deployerUrl(runContext2, "/live");
         const responseLive = await client.get(urlLive);
         responseBodyLive = await responseLive.readBody();
         const { liveId } = JSON.parse(responseBodyLive);
@@ -23569,6 +23588,7 @@ var require_validation = __commonJS({
       }
     };
     var verifyArcHost2 = ({ core, apiHostname }) => apiHostname?.match(/^[a-z0-9_.-]+?\.arcpublishing\.(com)$/i) ? true : core.setFailed(`Host name '${apiHostname}' is not valid.`) && process2.exit(-1);
+    var verifyMxId2 = ({ core, mxId }) => !mxId || /^[0-9a-f]{8}$/i.test(mxId) ? true : core.setFailed(`Micro Experience id '${mxId}' is not valid. It is 8 hexadecimal characters.`);
     var verifyMinimumRunningVersions2 = ({ core, minimumRunningVersions }) => minimumRunningVersions >= 1 && minimumRunningVersions <= 10 ? true : core.setFailed(
       `Minimum running versions '${minimumRunningVersions}' is not valid. Must be between 1 and 10.`
     );
@@ -23577,7 +23597,8 @@ var require_validation = __commonJS({
       verifyArtifact,
       verifyArcHost: verifyArcHost2,
       verifyMinimumRunningVersions: verifyMinimumRunningVersions2,
-      verifyPageBuilderVersion: verifyPageBuilderVersion2
+      verifyPageBuilderVersion: verifyPageBuilderVersion2,
+      verifyMxId: verifyMxId2
     };
   }
 });
@@ -23588,16 +23609,12 @@ var require_upload = __commonJS({
     var { basename } = require("node:path");
     var { verifyArtifact } = require_validation();
     var { readFileSync } = require("node:fs");
-    var uploadArtifact2 = async ({
-      core,
-      artifact,
-      bundleName,
-      apiHostname,
-      apiKey
-    }) => {
+    var { deployerUrl } = require_deployer_url();
+    var uploadArtifact2 = async (runContext2) => {
+      const { core, artifact, bundleName, apiKey } = runContext2;
       await verifyArtifact({ core, artifact });
       try {
-        const url = `https://${apiHostname}/deployments/fusion/bundles`;
+        const url = deployerUrl(runContext2, "/bundles");
         const formData = new FormData();
         formData.append("name", bundleName);
         formData.append("bundle", new Blob([readFileSync(artifact)]), {
@@ -23634,7 +23651,9 @@ var require_upload = __commonJS({
 // src/phases/terminate-oldest.cjs
 var require_terminate_oldest = __commonJS({
   "src/phases/terminate-oldest.cjs"(exports2, module2) {
-    var terminateOldestVersion2 = async ({ core, client, apiHostname, terminateRetryCount, terminateRetryDelay }, oldestVersion) => {
+    var { deployerUrl } = require_deployer_url();
+    var terminateOldestVersion2 = async (runContext2, oldestVersion) => {
+      const { core, client, terminateRetryCount, terminateRetryDelay } = runContext2;
       const retryDelay = (seconds) => new Promise((res) => setTimeout(() => res(), seconds * 1e3));
       const result = {
         version: oldestVersion,
@@ -23648,7 +23667,7 @@ var require_terminate_oldest = __commonJS({
         result.finalError = error;
         return result;
       }
-      const url = `https://${apiHostname}/deployments/fusion/services/${oldestVersion}/terminate`;
+      const url = deployerUrl(runContext2, `/services/${oldestVersion}/terminate`);
       const maxAttempts = parseInt(terminateRetryCount) || 3;
       const delaySeconds = parseInt(terminateRetryDelay) || 10;
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -23692,17 +23711,14 @@ var require_terminate_oldest = __commonJS({
 // src/phases/promote-version.cjs
 var require_promote_version = __commonJS({
   "src/phases/promote-version.cjs"(exports2, module2) {
-    var promoteNewVersion2 = async ({
-      core,
-      client,
-      apiHostname,
-      newestVersion: versionToPromote
-    }) => {
+    var { deployerUrl } = require_deployer_url();
+    var promoteNewVersion2 = async (runContext2) => {
+      const { core, client, newestVersion: versionToPromote } = runContext2;
       try {
         if (!versionToPromote) {
           core.setFailed("Unable to detect the new version");
         }
-        const url = `https://${apiHostname}/deployments/fusion/services/${versionToPromote}/promote`;
+        const url = deployerUrl(runContext2, `/services/${versionToPromote}/promote`);
         return await client.post(url);
       } catch (err) {
         core.setFailed(err.message);
@@ -23715,17 +23731,14 @@ var require_promote_version = __commonJS({
 // src/phases/deploy-version.cjs
 var require_deploy_version = __commonJS({
   "src/phases/deploy-version.cjs"(exports2, module2) {
-    var deployLatestVersion2 = async ({
-      core,
-      client,
-      apiHostname,
-      bundleName,
-      pagebuilderVersion
-    }) => {
+    var { deployerUrl } = require_deployer_url();
+    var deployLatestVersion2 = async (runContext2) => {
+      const { core, client, bundleName, pagebuilderVersion } = runContext2;
       try {
-        const url = `https://${apiHostname}/deployments/fusion/services?bundle=${encodeURI(
-          bundleName
-        )}&version=${pagebuilderVersion ?? "latest"}`;
+        const url = deployerUrl(runContext2, "/services", {
+          bundle: bundleName,
+          version: pagebuilderVersion ?? "latest"
+        });
         return await client.post(url);
       } catch (err) {
         core.setFailed(err.message);
@@ -23745,7 +23758,8 @@ var { deployLatestVersion } = require_deploy_version();
 var {
   verifyMinimumRunningVersions,
   verifyArcHost,
-  verifyPageBuilderVersion
+  verifyPageBuilderVersion,
+  verifyMxId
 } = require_validation();
 var provider = createProvider();
 var runContext = provider.createRunContext();
@@ -23761,12 +23775,14 @@ var main = async () => {
   verifyMinimumRunningVersions(runContext);
   verifyArcHost(runContext);
   verifyPageBuilderVersion(runContext);
+  verifyMxId(runContext);
+  if (runContext.mxId) runContext.core.info(`Targeting Micro Experience ${runContext.mxId}`);
   if (runContext.shouldDeploy === false && runContext.shouldPromote === true) {
     return runContext.core.setFailed("If `promote` is true, `deploy` must also be true.");
   }
   const currentVersions = await getCurrentVersions(runContext);
   runContext.core.debug("currentVersions", JSON.stringify(currentVersions, void 0, 2));
-  if (!Array.isArray(currentVersions) || !currentVersions.length) {
+  if (!Array.isArray(currentVersions)) {
     return runContext.core.setFailed("Unable to determine current versions.");
   }
   const oldestVersion = currentVersions[0];

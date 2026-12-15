@@ -40,6 +40,7 @@ class GitHubProvider extends BaseProvider {
       orgId: this.getInput('org-id'),
       apiKey,
       apiHostname: this.getInput('api-hostname'),
+      mxId: this.getInput('mx-id'),
       bundlePrefix: this.getInput('bundle-prefix'),
       pagebuilderVersion: this.getInput('pagebuilder-version') || 'latest',
       artifact: this.getInput('artifact') || 'dist/fusion-bundle.zip',
