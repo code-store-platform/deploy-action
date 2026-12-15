@@ -9,6 +9,7 @@ const {
   verifyMinimumRunningVersions,
   verifyArcHost,
   verifyPageBuilderVersion,
+  verifyMxId,
 } = require('./validation.cjs')
 
 const provider = createProvider()
@@ -31,6 +32,8 @@ const main = async () => {
   verifyMinimumRunningVersions(runContext)
   verifyArcHost(runContext)
   verifyPageBuilderVersion(runContext)
+  verifyMxId(runContext)
+  if (runContext.mxId) runContext.core.info(`Targeting Micro Experience ${runContext.mxId}`)
 
   if (runContext.shouldDeploy === false && runContext.shouldPromote === true) {
     return runContext.core.setFailed('If `promote` is true, `deploy` must also be true.')
@@ -39,7 +42,8 @@ const main = async () => {
   const currentVersions = await getCurrentVersions(runContext)
   runContext.core.debug('currentVersions', JSON.stringify(currentVersions, undefined, 2))
 
-  if (!Array.isArray(currentVersions) || !currentVersions.length) {
+  // An empty list is fine: a new environment or experience may have only its live version.
+  if (!Array.isArray(currentVersions)) {
     return runContext.core.setFailed('Unable to determine current versions.')
   }
 

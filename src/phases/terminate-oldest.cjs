@@ -1,7 +1,7 @@
-const terminateOldestVersion = async (
-  { core, client, apiHostname, terminateRetryCount, terminateRetryDelay },
-  oldestVersion
-) => {
+const { deployerUrl } = require('../deployer-url.cjs')
+
+const terminateOldestVersion = async (runContext, oldestVersion) => {
+  const { core, client, terminateRetryCount, terminateRetryDelay } = runContext
   // Local retry delay function
   const retryDelay = seconds => new Promise(res => setTimeout(() => res(), seconds * 1000));
 
@@ -19,7 +19,7 @@ const terminateOldestVersion = async (
     return result;
   }
 
-  const url = `https://${apiHostname}/deployments/fusion/services/${oldestVersion}/terminate`;
+  const url = deployerUrl(runContext, `/services/${oldestVersion}/terminate`);
   const maxAttempts = parseInt(terminateRetryCount) || 3;
   const delaySeconds = parseInt(terminateRetryDelay) || 10;
 

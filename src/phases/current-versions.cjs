@@ -1,16 +1,19 @@
-const getCurrentVersions = async ({ core, client, apiHostname }) => {
+const { deployerUrl } = require('../deployer-url.cjs')
+
+const getCurrentVersions = async (runContext) => {
+  const { core, client } = runContext
   let responseBody = undefined
   let responseBodyLive = undefined
 
   try {
-    const url = `https://${apiHostname}/deployments/fusion/services`
+    const url = deployerUrl(runContext, '/services')
     const response = await client.get(url)
 
     responseBody = await response.readBody()
     const { lambdas } = JSON.parse(responseBody)
 
     // remove live-bundle from available versions
-    const urlLive = `https://${apiHostname}/deployments/fusion/live`
+    const urlLive = deployerUrl(runContext, '/live')
     const responseLive = await client.get(urlLive)
 
     responseBodyLive = await responseLive.readBody()

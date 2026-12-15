@@ -79,4 +79,12 @@ describe('validation', () => {
     })
     expect(core.setFailed).toHaveBeenCalledTimes(1)
   })
+  test('should accept an empty or 8-character hexadecimal mx id only', () => {
+    expect(core.setFailed).not.toHaveBeenCalled()
+    validation.verifyMxId({ core, mxId: '' })
+    validation.verifyMxId({ core, mxId: '22f7e878' })
+    expect(core.setFailed).not.toHaveBeenCalled()
+    validation.verifyMxId({ core, mxId: 'foodintelligence' })
+    expect(core.setFailed).toHaveBeenCalledTimes(1)
+  })
 })

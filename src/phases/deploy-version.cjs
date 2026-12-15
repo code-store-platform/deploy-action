@@ -1,14 +1,12 @@
-const deployLatestVersion = async ({
-  core,
-  client,
-  apiHostname,
-  bundleName,
-  pagebuilderVersion,
-}) => {
+const { deployerUrl } = require('../deployer-url.cjs')
+
+const deployLatestVersion = async (runContext) => {
+  const { core, client, bundleName, pagebuilderVersion } = runContext
   try {
-    const url = `https://${apiHostname}/deployments/fusion/services?bundle=${encodeURI(
-      bundleName,
-    )}&version=${pagebuilderVersion ?? 'latest'}`
+    const url = deployerUrl(runContext, '/services', {
+      bundle: bundleName,
+      version: pagebuilderVersion ?? 'latest',
+    })
     return await client.post(url)
   } catch (err) {
     core.setFailed(err.message)

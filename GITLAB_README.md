@@ -41,6 +41,7 @@ The job template uses the following input variables:
 - **RETRY_COUNT** - Number of retry attempts on failure (default: `10`)
 - **RETRY_DELAY** - Seconds to wait between retries (default: `5`)
 - **MINIMUM_RUNNING_VERSIONS** - Minimum number of versions to keep deployed (default: `7`, max: `10`)
+- **MX_ID** - The Micro Experience id to deploy to (default: empty, the Default experience)
 - **TERMINATE_RETRY_COUNT** - Times to retry terminating oldest build if it fails (default: `3`)
 - **TERMINATE_RETRY_DELAY** - Seconds between termination retries (default: `10`)
 - **DEPLOY** - Whether to deploy the bundle (default: `true`)

@@ -1,15 +1,13 @@
-const promoteNewVersion = async ({
-  core,
-  client,
-  apiHostname,
-  newestVersion: versionToPromote,
-}) => {
+const { deployerUrl } = require('../deployer-url.cjs')
+
+const promoteNewVersion = async (runContext) => {
+  const { core, client, newestVersion: versionToPromote } = runContext
   try {
     if (!versionToPromote) {
       core.setFailed('Unable to detect the new version')
     }
 
-    const url = `https://${apiHostname}/deployments/fusion/services/${versionToPromote}/promote`
+    const url = deployerUrl(runContext, `/services/${versionToPromote}/promote`)
     return await client.post(url)
   } catch (err) {
     core.setFailed(err.message)

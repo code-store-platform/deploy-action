@@ -2,6 +2,7 @@ const { basename } = require('node:path')
 const { verifyArtifact } = require('../validation')
 // const stream = require('node:stream')
 const { readFileSync } = require('node:fs')
+const { deployerUrl } = require('../deployer-url.cjs')
 
 /**
  * Upload an artifact to Arc XP
@@ -13,18 +14,13 @@ const { readFileSync } = require('node:fs')
  * @returns {Promise<boolean>} This function returns a promise which resolves to a boolean indicating success or failure.
  * @function
  **/
-const uploadArtifact = async ({
-  core,
-  artifact,
-  bundleName,
-  apiHostname,
-  apiKey,
-}) => {
+const uploadArtifact = async (runContext) => {
+  const { core, artifact, bundleName, apiKey } = runContext
   await verifyArtifact({ core, artifact })
 
   // Shift to Fetch API!
   try {
-    const url = `https://${apiHostname}/deployments/fusion/bundles`
+    const url = deployerUrl(runContext, '/bundles')
     const formData = new FormData()
     formData.append('name', bundleName)
     formData.append('bundle', new Blob([readFileSync(artifact)]), {
