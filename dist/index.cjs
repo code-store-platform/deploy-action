@@ -23347,7 +23347,8 @@ var require_github_provider = __commonJS({
       }
       getContext() {
         return {
-          ref_name: github.context.ref_name,
+          // The @actions/github context has `ref` (refs/heads/main), not `ref_name`.
+          ref_name: process.env.GITHUB_REF_NAME || (github.context.ref || "").replace(/^refs\/(heads|tags)\//, ""),
           sha: github.context.sha
         };
       }
@@ -23764,11 +23765,11 @@ var {
 var provider = createProvider();
 var runContext = provider.createRunContext();
 runContext.bundleName = [
-  runContext.bundlePrefix ?? "bundle",
+  runContext.bundlePrefix || "bundle",
   (/* @__PURE__ */ new Date()).getTime(),
-  runContext.context.ref_name,
+  (runContext.context.ref_name || "").replace(/[^\w-]+/g, "-"),
   runContext.context.sha
-].join("-");
+].filter(Boolean).join("-");
 var retryDelayWait = () => new Promise((res) => setTimeout(() => res(), runContext.retryDelay * 1e3));
 var main = async () => {
   runContext.core.info(`Starting. Using provider: ${provider.constructor.name}`);

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
+## [2.1.1] - 2026-12-15
+
+### Fixed
+
+- Bundle names include the branch or tag again (`fi-sandbox-<time>-sandbox-<sha>`, not `fi-sandbox-<time>--<sha>`): the GitHub provider read `ref_name`, which the `@actions/github` context doesn't have.
+- Runs on Node 24 (`using: node24`): GitHub has deprecated Node 20 for actions.
+
 ## [2.1.0] - 2026-12-15
 
 Deploys to Micro Experiences.

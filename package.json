@@ -1,10 +1,10 @@
 {
   "name": "deploy-action",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "A GitHub Action and Azure Pipelines task which allows for deployments to the Arc XP platform.",
   "main": "src/index.cjs",
   "scripts": {
-    "build": "esbuild src/index.cjs --bundle --platform=node --resolve-extensions=.cjs,.ts,.js --target=node20 --outfile=dist/index.cjs",
+    "build": "esbuild src/index.cjs --bundle --platform=node --resolve-extensions=.cjs,.ts,.js --target=node24 --outfile=dist/index.cjs",
     "lint": "eslint src/**/*.cjs",
     "clean": "rm -rf dist/*",
     "test": "jest"
