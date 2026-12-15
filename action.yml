@@ -6,7 +6,7 @@ branding:
   icon: 'truck'
   color: 'blue'
 runs:
-  using: node20
+  using: node24
   main: dist/index.cjs
 inputs:
   # Stuff we need for this action

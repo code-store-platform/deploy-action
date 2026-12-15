@@ -26,7 +26,8 @@ class GitHubProvider extends BaseProvider {
 
   getContext() {
     return {
-      ref_name: github.context.ref_name,
+      // The @actions/github context has `ref` (refs/heads/main), not `ref_name`.
+      ref_name: process.env.GITHUB_REF_NAME || (github.context.ref || '').replace(/^refs\/(heads|tags)\//, ''),
       sha: github.context.sha,
     }
   }
