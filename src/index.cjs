@@ -15,12 +15,12 @@ const {
 const provider = createProvider()
 const runContext = provider.createRunContext()
 
-// prefix-timestamp-ref-sha; a missing part is left out rather than leaving `--`, and the ref
+// prefix-ref-timestamp-sha; a missing part is left out rather than leaving `--`, and the ref
 // (a branch or tag such as `feature/x` or `v1.2.0`) keeps only letters, digits, `_` and `-`.
 runContext.bundleName = [
   runContext.bundlePrefix || 'bundle',
-  new Date().getTime(),
   (runContext.context.ref_name || '').replace(/[^\w-]+/g, '-'),
+  new Date().getTime(),
   runContext.context.sha,
 ]
   .filter(Boolean)
